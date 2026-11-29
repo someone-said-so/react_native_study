@@ -1,0 +1,93 @@
+name: Android emulator dry run
+
+# エミュレータの作成と起動だけを確かめる(アプリはビルドしない)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-emulator-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANDROID_API_LEVEL: "34"
+      ANDROID_AVD_NAME: "ci_test"
+      ANDROID_AVD_TARGET: "google_apis"
+      ARTIFACT_DIR: "dry-run-artifacts"
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: AVD cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+            /usr/local/lib/android/sdk/system-images/android-${{ env.ANDROID_API_LEVEL }}
+          key: avd-${{ env.ANDROID_API_LEVEL }}-${{ env.ANDROID_AVD_TARGET }}
+
+      - name: Remove stale emulator lock files from cached AVD
+        run: |
+          mkdir -p ~/.android/avd
+          find ~/.android/avd -name "*.lock" -print -exec rm -rf {} +
+
+      # AVD の作成(SDK とシステムイメージの用意、1回の起動確認)は reactivecircus に任せる。
+      # このステップで起動したエミュレータは終了するが、AVD は残るので、次のステップで起動し直せる
+      - name: Create and check booting AVD
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          avd-name: ${{ env.ANDROID_AVD_NAME }}
+          force-avd-creation: false
+          target: ${{ env.ANDROID_AVD_TARGET }}
+          arch: x86_64
+          script: echo "AVD created and boot-verified."
+
+      - name: Start Android emulator in background
+        run: |
+          nohup "$ANDROID_HOME/emulator/emulator" -avd "$ANDROID_AVD_NAME" -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim > /tmp/emulator.log 2>&1 &
+          disown
+          # shellcheck disable=SC2016 # adb shell を通して端末側で評価する
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [[ -z $(getprop sys.boot_completed) ]]; do sleep 3; done'
+          "$ANDROID_HOME/platform-tools/adb" devices
+
+      - name: Capture screenshot
+        if: always()
+        run: |
+          mkdir -p "$ARTIFACT_DIR"
+          "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 exec-out screencap -p > "$ARTIFACT_DIR/screencap.png"
+
+      - name: Record screen
+        if: always()
+        run: |
+          mkdir -p "$ARTIFACT_DIR"
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          "$ADB" -s emulator-5554 shell screenrecord --time-limit 10 /data/local/tmp/screenrecord.mp4
+          "$ADB" -s emulator-5554 pull /data/local/tmp/screenrecord.mp4 "$ARTIFACT_DIR/screenrecord.mp4"
+
+      - name: Upload screenshot and screen recording
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-emulator-dry-run
+          path: ${{ env.ARTIFACT_DIR }}
+          retention-days: 7
+
+      - name: Dump emulator log on failure
+        if: failure()
+        run: cat /tmp/emulator.log || true
+
+      - name: Stop Android emulator
+        if: always()
+        run: |
+          "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 emu kill || true
+          for _ in $(seq 1 30); do
+            "$ANDROID_HOME/platform-tools/adb" devices 2>/dev/null | grep -q emulator-5554 || break
+            sleep 1
+          done
