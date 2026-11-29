@@ -64,3 +64,6 @@ Join our community of developers creating universal apps.
 - zustand（状態管理）
 - https://www.youtube.com/watch?v=zHZjJDTTHJg
 - https://www.youtube.com/watch?v=2wXYLWz3YEQ
+- https://saleksovski.github.io/react-native-android-widget/docs
+- https://docs.expo.dev/versions/latest/sdk/ui/jetpack-compose/
+- https://developer.android.com/develop/ui/compose/designsystems/material3?hl=ja

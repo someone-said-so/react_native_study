@@ -21,7 +21,14 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+Run lint, typecheck and tests before declaring any task done.
+
+```bash
+npx expo lint
+npx tsc --noEmit
+npx jest
+npx expo start --go     # Expo Go で起動(expo-dev-client が入っているため、--go なしでは開発ビルドが対象)
+```
 
 ## Navigation & Routing
 
@@ -39,3 +46,19 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## このプロジェクトの設計
+
+ポケモン図鑑のサンプルアプリ(PokeAPI の一覧・最大3匹の捕獲・設定)。レイヤードアーキテクチャと DI で作っている。詳しい規則は次のファイルにあり、コードを変更する前に読むこと。
+
+- `.claude/rules/layered-architecture.md`: レイヤー、DI、状態管理、ルーティング
+- `.claude/rules/style.md`: コードの書き方
+- `.claude/rules/test.md`: テスト
+- `.claude/rules/known-issues.md`: 直していない既知の問題(関係するコードを触る前に読む)
+
+最低限守ること:
+
+- 依存の向きは `app → presentation → usecase → domain ← infrastructure`。違反は ESLint(`eslint.config.js`)が検出する。ルールを緩めて通さない。
+- 外部(API、SQLite)が正のデータは TanStack Query、アプリ自身が持ち主の状態は Zustand。同じデータを両方に持たせない。
+- 状態を変える操作(command)は `src/usecase/` の usecase を mutation から呼ぶ。読み取り(query)は読み取り専用の port を `useQuery` で読む。
+- `src/app/` には画面と `_layout.tsx` だけを置く。`_` 付きや `(group)` のフォルダでも、ルートとして登録される。
