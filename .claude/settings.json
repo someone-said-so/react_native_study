@@ -10,5 +10,24 @@
         "repo": "taqucinco-com/plugin-marketplace"
       }
     }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(gh pr create *)",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/coverage-hook.js"
+            ],
+            "timeout": 300,
+            "statusMessage": "カバレッジを計測中"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -1,78 +1,62 @@
 // https://docs.expo.dev/guides/using-eslint/
-const { defineConfig } = require('eslint/config');
-const expoConfig = require('eslint-config-expo/flat');
+const { defineConfig } = require('eslint/config')
+const expoConfig = require('eslint-config-expo/flat')
+const eslintPluginPrettierRecommended = require('eslint-plugin-prettier/recommended')
 
-/** レイヤーの依存の向きを強制する: app → presentation → usecase → domain ← infrastructure */
-const restrict = (files, group, message) => ({
+const architecture = require('./eslint-rules/architecture')
+
+const SOURCE = '{js,jsx,mjs,cjs,ts,tsx,mts,cts}'
+
+/** 指定した層で、グローバル経由の依存を禁止する */
+const restrictGlobals = (files, names, message) => ({
   files,
-  rules: { 'no-restricted-imports': ['error', { patterns: [{ group, message }] }] },
-});
+  rules: { 'no-restricted-globals': ['error', ...names.map((name) => ({ name, message }))] },
+})
+
+const NETWORK = ['fetch', 'XMLHttpRequest', 'WebSocket', 'globalThis', 'window', 'global']
 
 module.exports = defineConfig([
   expoConfig,
+  // 書式の違いも lint のエラーにする。書式の設定は .prettierrc.json
+  eslintPluginPrettierRecommended,
   {
-    ignores: ['dist/*', 'storybook-static/*', 'playwright-report/*', 'test-results/*'],
+    ignores: [
+      'dist/*',
+      'storybook-static/*',
+      'playwright-report/*',
+      'test-results/*',
+      'coverage/*',
+    ],
   },
-  restrict(
-    ['src/domain/**'],
-    [
-      'react',
-      'react-native*',
-      'expo*',
-      '@tanstack/*',
-      'zustand*',
-      'zod',
-      '**/infrastructure/**',
-      '**/di/**',
-      '**/presentation/**',
-      '**/usecase/**',
-    ],
-    'domain は純粋な TypeScript にする(ライブラリや他の層に依存しない)。',
+
+  // ここから下はアーキテクチャのガードレール。__tests__/lint/ が効いていることを確かめる
+  {
+    files: [`src/**/*.${SOURCE}`],
+    // eslint-disable などのコメントでは外せないようにする
+    linterOptions: { noInlineConfig: true },
+    plugins: { local: { rules: { architecture } } },
+    // 依存の向き: app → presentation → usecase → domain ← infrastructure
+    rules: { 'local/architecture': 'error' },
+  },
+  restrictGlobals(
+    [`src/{app,presentation,di,hooks,constants}/**/*.${SOURCE}`],
+    NETWORK,
+    '通信は infrastructure に置き、port を通して使う。',
   ),
-  restrict(
-    ['src/usecase/**'],
-    [
-      'react',
-      'react-native*',
-      'expo*',
-      '@tanstack/*',
-      'zustand*',
-      'zod',
-      '**/infrastructure/**',
-      '**/di/**',
-      '**/presentation/**',
-    ],
-    'usecase は domain にだけ依存し、ライブラリは port の向こう側に置く。',
+  // composition は組み立て役なので、グローバルの制限から外す
+  { files: [`src/di/composition/**/*.${SOURCE}`], rules: { 'no-restricted-globals': 'off' } },
+  restrictGlobals(
+    [`src/{domain,usecase}/**/*.${SOURCE}`],
+    [...NETWORK, 'console', 'crypto', 'Date', 'setTimeout', 'setInterval'],
+    '実行環境に依存する処理は port を通す。',
   ),
-  restrict(
-    ['src/hooks/**'],
-    ['**/infrastructure/**', '**/di/composition/**'],
-    '実装の組み立ては di/composition に閉じ込める。',
-  ),
-  restrict(
-    ['src/app/**'],
-    ['**/infrastructure/**', '**/di/composition/**'],
-    '画面は実装を知らない。di の依存フックから受け取る。',
-  ),
-  // ルートの _layout だけが、実装を組み立てて渡す
-  restrict(
-    ['src/app/_layout.tsx'],
-    ['**/infrastructure/**'],
-    '組み立ては di/composition を通して行う。',
-  ),
-  restrict(
-    ['src/di/*.{ts,tsx}'],
-    ['**/infrastructure/**', '**/composition/**', '**/presentation/**'],
-    '依存の受け口は domain の型だけに依存する。',
-  ),
-  restrict(
-    ['src/infrastructure/**'],
-    ['**/di/**', '**/presentation/**'],
-    'infrastructure は domain にだけ依存する。',
-  ),
-  restrict(
-    ['src/presentation/**'],
-    ['**/infrastructure/**', '**/di/composition/**'],
-    'presentation は実装を知らない。di の依存フックから受け取る。',
-  ),
-]);
+  {
+    files: [`src/{domain,usecase}/**/*.${SOURCE}`],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        { object: 'Math', property: 'random', message: '乱数は port を通す。' },
+      ],
+    },
+  },
+])

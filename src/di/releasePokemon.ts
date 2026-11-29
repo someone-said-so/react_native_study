@@ -1,5 +1,6 @@
-import type { ReleasePokemon } from '@/usecase/pokeball/releasePokemonUseCase';
+import type { ReleasePokemon } from '@/usecase/pokeball/releasePokemonUseCase'
 
-import { createDependency } from './createDependency';
+import { createDependency } from './createDependency'
 
-export const [ReleasePokemonProvider, useReleasePokemon] = createDependency<ReleasePokemon>('ReleasePokemon');
+export const [ReleasePokemonProvider, useReleasePokemon] =
+  createDependency<ReleasePokemon>('ReleasePokemon')

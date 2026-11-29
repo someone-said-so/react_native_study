@@ -28,6 +28,14 @@ jobs:
       - name: Lint
         run: npx expo lint
 
+      # lint のルール自体が緩められていないかを確かめる
+      - name: Architecture guardrail test
+        run: npm run test:architecture
+
+      # expo lint は src/ などしか見ないので、書式はテストやスクリプトも含めて確かめる
+      - name: Format check
+        run: npm run format:check
+
       # expo-env.d.ts は .gitignore 対象で、expo start のときに生成される。CI では自分で作る
       - name: Typecheck
         run: |
@@ -36,6 +44,52 @@ jobs:
 
       - name: Unit test
         run: npx jest --ci
+
+  # 低下は警告だけで、失敗にはしない(テストの成否は check ジョブで分かる)
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write # 結果のコメント
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # base のコミットも計測する
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - run: npm ci
+
+      - name: Measure coverage
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          node scripts/coverage.js --base "$BASE_SHA" --markdown "$RUNNER_TEMP/coverage.md"
+          cat "$RUNNER_TEMP/coverage.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # push のたびにコメントが増えないように、前のコメントを書き換える。
+      # fork からの PR はトークンに書き込み権限がないので、ジョブの summary だけに出す
+      - name: Comment on pull request
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          marker='<!-- coverage-report -->'
+          { echo "$marker"; cat "$RUNNER_TEMP/coverage.md"; } > "$RUNNER_TEMP/comment.md"
+          ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id")
+          id=$(head -n 1 <<< "$ids")
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/comment.md" --silent
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -F body=@"$RUNNER_TEMP/comment.md" --silent
+          fi
 
   vrt:
     runs-on: ubuntu-latest

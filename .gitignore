@@ -42,6 +42,9 @@ example
 /ios
 /android
 
+# カバレッジの計測結果
+coverage/
+
 # Storybook / VRT
 storybook-static/
 test-results/

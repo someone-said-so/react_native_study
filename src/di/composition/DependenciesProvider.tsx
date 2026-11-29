@@ -1,20 +1,20 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from 'react'
 
-import { PokeBallReaderProvider } from '@/di/pokeBallReader';
-import { PokemonRepositoryProvider } from '@/di/pokemonRepository';
-import { RegisterUserProvider } from '@/di/registerUser';
-import { ReleasePokemonProvider } from '@/di/releasePokemon';
-import { TogglePokeBallProvider } from '@/di/togglePokeBall';
+import { PokeBallReaderProvider } from '@/di/pokeBallReader'
+import { PokemonRepositoryProvider } from '@/di/pokemonRepository'
+import { RegisterUserProvider } from '@/di/registerUser'
+import { ReleasePokemonProvider } from '@/di/releasePokemon'
+import { TogglePokeBallProvider } from '@/di/togglePokeBall'
 
-import type { Container } from './types';
+import type { Container } from './types'
 
 /** 組み立てた実装を、依存ごとの受け口に渡す */
 export function DependenciesProvider({
   container,
   children,
 }: {
-  container: Container;
-  children: ReactNode;
+  container: Container
+  children: ReactNode
 }) {
   return (
     <PokemonRepositoryProvider value={container.pokemonRepository}>
@@ -26,5 +26,5 @@ export function DependenciesProvider({
         </TogglePokeBallProvider>
       </PokeBallReaderProvider>
     </PokemonRepositoryProvider>
-  );
+  )
 }

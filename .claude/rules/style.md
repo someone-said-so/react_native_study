@@ -2,9 +2,20 @@
 paths:
   - "src/**/*.{ts,tsx}"
   - "__tests__/**/*.{ts,tsx}"
+  - "stories/**/*.{ts,tsx}"
+  - ".storybook/**/*.{ts,tsx}"
+  - "scripts/**/*.js"
 ---
 
 # コードの書き方
+
+## 書式
+
+- 書式は Prettier(`.prettierrc.json`)に任せ、手で揃えない。`npm run format` で整形し、`npm run format:check` で確かめる(CI でも実行する)。`npx expo lint` も `src/` などの違反をエラーにする。
+- 文の終わりに `;` を付けない。行頭が `(` や `[` になる文には、Prettier が先頭に `;` を付けるので、そのまま残す。
+- 文字列は単一引用符(JSX の属性は二重引用符)、インデントは空白2つ、行幅は100文字まで、複数行の末尾にはカンマを付ける。
+- JSX の開きタグの `>` は、最後の属性と同じ行に置く。
+- `prettier-ignore` や `eslint-disable` で書式の指摘を消さない。
 
 ## 全般
 
