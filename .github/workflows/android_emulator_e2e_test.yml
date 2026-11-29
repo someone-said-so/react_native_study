@@ -1,0 +1,157 @@
+name: Android emulator E2E test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # ビルドとエミュレータを同じ runner で動かすと、ディスクが足りなくなりやすい。
+  # ジョブを分けて、APK は artifact で受け渡す
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json # volta.node を使う
+          cache: npm
+
+      - uses: actions/setup-java@v6
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - uses: android-actions/setup-android@v4
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
+
+      - run: npm ci
+
+      # android/ はコミットしていないので、スクリプトが expo prebuild で作る。
+      # release APK は、生成される debug keystore で署名される(secrets は不要)
+      - name: Build release APK
+        env:
+          ANDROID_ABI: x86_64 # エミュレータの分だけ作る
+        run: bash scripts/e2e-android.sh --build-only
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  e2e:
+    needs: build-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANDROID_API_LEVEL: "34"
+      ANDROID_AVD_NAME: "ci_test"
+      ANDROID_AVD_TARGET: "google_apis"
+      # 手元と同じ版にする。brew の formula は別の JDK を入れるので、リリースの zip を使う
+      MAESTRO_VERSION: "2.10.0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download APK
+        uses: actions/download-artifact@v7
+        with:
+          name: app-release-apk
+          path: android/app/build/outputs/apk/release
+
+      - uses: actions/setup-java@v6
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: AVD cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+            /usr/local/lib/android/sdk/system-images/android-${{ env.ANDROID_API_LEVEL }}
+          key: avd-${{ env.ANDROID_API_LEVEL }}-${{ env.ANDROID_AVD_TARGET }}
+
+      - name: Remove stale emulator lock files from cached AVD
+        run: |
+          mkdir -p ~/.android/avd
+          find ~/.android/avd -name "*.lock" -print -exec rm -rf {} +
+
+      # AVD の作成(SDK とシステムイメージの用意、1回の起動確認)は reactivecircus に任せる。
+      # このステップで起動したエミュレータは終了するが、AVD は残るので、次のステップで起動し直せる
+      - name: Create and check booting AVD
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          avd-name: ${{ env.ANDROID_AVD_NAME }}
+          force-avd-creation: false
+          target: ${{ env.ANDROID_AVD_TARGET }}
+          arch: x86_64
+          script: echo "AVD created and boot-verified."
+
+      - name: Start Android emulator in background
+        run: |
+          nohup "$ANDROID_HOME/emulator/emulator" -avd "$ANDROID_AVD_NAME" -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim > /tmp/emulator.log 2>&1 &
+          disown
+          # shellcheck disable=SC2016 # adb shell を通して端末側で評価する
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [[ -z $(getprop sys.boot_completed) ]]; do sleep 3; done'
+          "$ANDROID_HOME/platform-tools/adb" devices
+
+      - name: Maestro cache
+        id: maestro-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/maestro
+          key: maestro-${{ runner.os }}-${{ env.MAESTRO_VERSION }}
+
+      - name: Install Maestro
+        if: steps.maestro-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o /tmp/maestro.zip \
+            "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
+          unzip -q /tmp/maestro.zip -d "$HOME"
+
+      - name: Add Maestro to PATH
+        run: echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
+
+      # インストール、録画、flow の実行は、手元と同じスクリプトで行う
+      - name: Run E2E test
+        env:
+          ANDROID_SERIAL: emulator-5554
+        run: bash scripts/e2e-android.sh --skip-build
+
+      - name: Upload E2E artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-e2e
+          path: e2e-artifacts
+          retention-days: 7
+
+      - name: Dump emulator log on failure
+        if: failure()
+        run: cat /tmp/emulator.log || true
+
+      - name: Stop Android emulator
+        if: always()
+        run: |
+          "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 emu kill || true
+          for _ in $(seq 1 30); do
+            "$ANDROID_HOME/platform-tools/adb" devices 2>/dev/null | grep -q emulator-5554 || break
+            sleep 1
+          done

@@ -8,18 +8,20 @@ paths:
   - "src/app/**/*"
   - "src/presentation/components/**/*"
   - "stories/**/*"
-  - "vrt/**/*"
   - ".storybook/**/*"
   - "playwright.config.ts"
   - "scripts/vrt.sh"
+  - ".github/workflows/**/*"
+  - "scripts/e2e-android.sh"
 ---
 
 # テスト
 
 ## 配置と実行
 
-- テストは `__tests__/<層>/` に置き、ファイル名は `<対象>-test.ts(x)` にする。`src/app/` には置かない(ルートとして登録される)。
-- 偽物と fixture は `__tests__/support/` に置く(Jest の対象から除外済み)。
+- テストは種類ごとに `__tests__/{unittest,vrt,e2e}/` に分ける。
+- Jest のテストは `__tests__/unittest/<層>/` に置き、ファイル名は `<対象>-test.ts(x)` にする。`src/app/` には置かない(ルートとして登録される)。
+- 偽物と fixture は `__tests__/unittest/support/` に置く(Jest の対象は `*-test.ts(x)` だけ)。
 - 実行は `npx jest`。jest-expo を使い、`@/` は `package.json` の `moduleNameMapper` で解決する。
 
 ## 層ごとの方針
@@ -30,7 +32,8 @@ paths:
 | infrastructure | 偽の `HttpClient` や `fetch` を渡す。応答の変換、検証の失敗、エラーの包み方を確かめる |
 | query と mutation のフック | `renderHook` に、使う依存の Provider だけを包んだ wrapper を渡す |
 | 画面の見た目(レイアウトの差分) | VRT(下の節) |
-| SQLite、端末固有の見た目 | Jest では動かさず、端末で確認する |
+| 画面をまたぐ操作、SQLite への保存 | E2E(下の節) |
+| 端末固有の見た目 | 端末で確認する |
 
 - `jest.mock` でモジュールを差し替えず、DI で偽物を渡す。`jest.fn()` は呼び出しの確認に使う。
 - 時刻や UUID のように実行ごとに変わる値は、port の偽物で固定する。
@@ -66,13 +69,13 @@ npm run storybook                    # ブラウザで story を確認(Docker �
 
 ### 配置
 
-ルートの階層(`npx expo-router-sitemap` の URL)に合わせる。`(tabs)` などのグループ名は含めない。`/` は `stories/` と `vrt/` の直下。
+ルートの階層(`npx expo-router-sitemap` の URL)に合わせる。`(tabs)` などのグループ名は含めない。`/` は `stories/` と `__tests__/vrt/` の直下。
 
 | ファイル | 内容 |
 |---|---|
 | `stories/<ルート>/stories.tsx` | story。`title` はルート名(例: `settings`) |
-| `vrt/<ルート>/golden-{light,dark}.png` | 基準画像。コミットする |
-| `vrt/<ルート>/__{light,dark}.png` | 比較のたびに撮る画像。コミットしない |
+| `__tests__/vrt/<ルート>/golden-{light,dark}.png` | 基準画像。コミットする |
+| `__tests__/vrt/<ルート>/__{light,dark}.png` | 比較のたびに撮る画像。コミットしない |
 
 `Default` 以外の story は、`golden-<story名>-dark.png` のようにファイル名に story 名が入る。
 
@@ -89,3 +92,39 @@ npm run storybook                    # ブラウザで story を確認(Docker �
   - データや端末の機能は、`DependenciesProvider` などで偽物を渡す。`src/di/composition/container.ts` を import しない(`expo-sqlite` が web のビルドに失敗する)。
   - 実行環境が要る API は `.storybook/main.ts` の alias で差し替える。`expo-router` の代替は `.storybook/mocks/expo-router.tsx` で、使う API が増えたら足す。
 - データは固定する。ネットワークの画像やフォント、現在時刻、乱数に依存させない。
+
+## E2E
+
+Maestro で、端末に入れた release APK を操作する。Android をローカルと CI(下の節)で実行する。
+
+### コマンド(Maestro CLI と、実機かエミュレータを用意する)
+
+```bash
+npm run e2e:android                        # ビルド、インストール、全 flow の実行
+npm run e2e:android -- --skip-build        # ビルド済みの APK を使う
+ANDROID_SERIAL=emulator-5554 npm run e2e:android   # 端末が複数あるとき
+```
+
+- flow は端末内のこのアプリの保存データを消す(`clearState`)。
+- 一覧は PokeAPI から取得するので、端末にネットワークが必要。
+- 結果(JUnit、ログ、失敗時のスクリーンショット、録画)は `e2e-artifacts/` に出る。端末の画面や通知が写るので、コミットしない。録画は最長3分。
+- `android/` は生成物で、スクリプトはないときだけ作る。`app.json` やネイティブの依存を変えたら、先に `npx expo prebuild --platform android` を実行する。
+
+### flow を書くとき
+
+- `__tests__/e2e/` の直下に置いた YAML が実行対象になる。共通の手順は `__tests__/e2e/subflows/` に置く。
+- 各 flow は `subflows/launch.yaml` で、保存データがない状態から始める。
+- タブは `subflows/open-tab.yaml` で開く。`tapOn: "ホーム"` は、OS のナビゲーションバーのボタンに一致することがある。
+- 文言か `accessibilityLabel` で要素を指定する。座標では指定しない。
+
+### CI(GitHub Actions)
+
+どちらも手動実行(`workflow_dispatch`)。ワークフローのファイルが `main` にないと、起動できない。
+
+| ファイル | 内容 |
+|---|---|
+| `.github/workflows/android_emulator_dry_run.yml` | エミュレータの作成と起動だけを確かめる。画面の画像と録画を残す |
+| `.github/workflows/android_emulator_e2e_test.yml` | APK を作るジョブと、エミュレータで flow を流すジョブ |
+
+- ビルドと実行は手元と同じ `scripts/e2e-android.sh` を使う(`--build-only` と `--skip-build`)。
+- Maestro の版は、ワークフローの `MAESTRO_VERSION` で固定する。手元の版を上げたら合わせる。

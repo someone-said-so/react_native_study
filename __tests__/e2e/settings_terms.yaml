@@ -1,0 +1,14 @@
+# 設定から利用規約を開き、戻れる
+appId: com.anonymous.rn
+---
+- runFlow: subflows/launch.yaml
+
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: 設定
+- tapOn: "利用規約"
+- assertVisible: "Lorem ipsum.*"
+- back
+- assertNotVisible: "Lorem ipsum.*"
+- assertVisible: "利用規約"

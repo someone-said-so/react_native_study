@@ -1,0 +1,8 @@
+# 下部のタブを開く。env の TAB にタブ名を渡す。
+# 文言だけで指定すると、3ボタンナビゲーションの端末では OS の「ホーム」ボタンを押してしまうので、
+# アプリのタブバーのラベル(Android の resource-id)に限定する
+appId: com.anonymous.rn
+---
+- tapOn:
+    id: "com.anonymous.rn:id/navigation_bar_item_.*_label_view"
+    text: ${TAB}
