@@ -6,7 +6,7 @@ type IndexEntry = { id: string; name: string; type: 'story' | 'docs'; importPath
 
 // ビルド済みの Storybook から story の一覧を読む。story を足すと、撮る対象も増える
 const index: { entries: Record<string, IndexEntry> } = JSON.parse(
-  readFileSync(join(__dirname, '../storybook-static/index.json'), 'utf8'),
+  readFileSync(join(__dirname, '../../storybook-static/index.json'), 'utf8'),
 );
 const stories = Object.values(index.entries).filter((entry) => entry.type === 'story');
 
@@ -15,7 +15,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test.use({ colorScheme });
 
     for (const { id, name, importPath } of stories) {
-      // stories/<ルート>/stories.tsx の画像は vrt/<ルート>/ に置く(ルートは expo-router-sitemap の階層)
+      // stories/<ルート>/stories.tsx の画像は __tests__/vrt/<ルート>/ に置く(ルートは expo-router-sitemap の階層)
       const route = dirname(importPath).split('/').filter((part) => part !== '.').slice(1);
       // Default 以外の story は、ファイル名に story 名を入れて区別する
       const variant = name === 'Default' ? '' : `${name.replaceAll(' ', '-').toLowerCase()}-`;

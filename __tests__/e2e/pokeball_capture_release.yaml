@@ -1,0 +1,25 @@
+# 捕獲したポケモンがボールのタブに出て、解放すると空になる
+appId: com.anonymous.rn
+---
+- runFlow: subflows/launch.yaml
+
+- tapOn: "bulbasaurを捕獲する"
+- assertVisible: "bulbasaurを捕獲しました。"
+- assertVisible: "bulbasaurを解放する"
+
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: ボール
+- assertVisible: "モンスターボール"
+- assertVisible: "bulbasaur"
+
+- tapOn: "bulbasaurを解放する"
+- assertVisible: "リリースしました。"
+- assertVisible: "モンスターボールに捕獲したポケモンはありません。"
+
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: ホーム
+- assertVisible: "bulbasaurを捕獲する"

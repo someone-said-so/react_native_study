@@ -3,7 +3,7 @@ const { createReadStream, statSync } = require('node:fs');
 const { createServer } = require('node:http');
 const { extname, join, normalize } = require('node:path');
 
-const root = join(__dirname, '../storybook-static');
+const root = join(__dirname, '../../storybook-static');
 const types = {
   '.css': 'text/css',
   '.html': 'text/html; charset=utf-8',

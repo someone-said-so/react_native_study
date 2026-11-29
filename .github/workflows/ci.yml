@@ -62,5 +62,5 @@ jobs:
           path: |
             playwright-report/
             test-results/
-            vrt/**/__*.png
+            __tests__/vrt/**/__*.png
           retention-days: 7

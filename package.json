@@ -59,7 +59,8 @@
     "test": "jest",
     "storybook": "storybook dev -p 6006",
     "vrt": "bash scripts/vrt.sh",
-    "vrt:update": "bash scripts/vrt.sh --update-snapshots"
+    "vrt:update": "bash scripts/vrt.sh --update-snapshots",
+    "e2e:android": "bash scripts/e2e-android.sh"
   },
   "private": true,
   "volta": {
@@ -71,10 +72,8 @@
       "^@/assets/(.*)$": "<rootDir>/assets/$1",
       "^@/(.*)$": "<rootDir>/src/$1"
     },
-    "testPathIgnorePatterns": [
-      "/node_modules/",
-      "/__tests__/support/",
-      "<rootDir>/vrt/"
+    "testMatch": [
+      "<rootDir>/__tests__/unittest/**/*-test.ts?(x)"
     ]
   }
 }

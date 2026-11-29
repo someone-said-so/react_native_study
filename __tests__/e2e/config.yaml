@@ -1,0 +1,3 @@
+# `maestro test __tests__/e2e` で実行する flow。subflows/ は対象に含めない
+flows:
+  - '*'

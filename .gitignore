@@ -47,4 +47,7 @@ storybook-static/
 test-results/
 playwright-report/
 # 比較のたびに撮る画像(golden だけをコミットする)
-vrt/**/__*.png
+__tests__/vrt/**/__*.png
+
+# E2E の実行結果(端末のスクリーンショットや録画を含むのでコミットしない)
+/e2e-artifacts/

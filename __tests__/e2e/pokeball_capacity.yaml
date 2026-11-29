@@ -1,0 +1,25 @@
+# 捕獲は3匹まで。4匹目はメッセージを出して保存しない。捕獲した内容は再起動後も残る
+appId: com.anonymous.rn
+---
+- runFlow: subflows/launch.yaml
+
+- tapOn: "bulbasaurを捕獲する"
+- assertVisible: "bulbasaurを解放する"
+- tapOn: "ivysaurを捕獲する"
+- assertVisible: "ivysaurを解放する"
+- tapOn: "venusaurを捕獲する"
+- assertVisible: "venusaurを解放する"
+
+- tapOn: "charmanderを捕獲する"
+- assertVisible: "モンスターボールへの捕獲は3匹までです。"
+- assertVisible: "charmanderを捕獲する"
+
+# SQLite に保存されていることを、データを消さずに再起動して確かめる
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "bulbasaurを解放する"
+    timeout: 30000
+- assertVisible: "ivysaurを解放する"
+- assertVisible: "venusaurを解放する"
+- assertVisible: "charmanderを捕獲する"

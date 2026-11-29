@@ -6,7 +6,7 @@ if (process.platform !== 'linux') {
 }
 
 export default defineConfig({
-  testDir: './vrt',
+  testDir: './__tests__/vrt',
   snapshotPathTemplate: '{testDir}/{arg}{ext}',
   // 一致率 99.9% 以上を合格にする(違うピクセルが 0.1% 以下)。
   // 1% では、余白の変更(約 0.2%)を見逃す
@@ -22,5 +22,5 @@ export default defineConfig({
     locale: 'ja-JP',
     timezoneId: 'Asia/Tokyo',
   },
-  webServer: { command: 'node vrt/serve.js', url: 'http://127.0.0.1:6007/index.json' },
+  webServer: { command: 'node __tests__/vrt/serve.js', url: 'http://127.0.0.1:6007/index.json' },
 });

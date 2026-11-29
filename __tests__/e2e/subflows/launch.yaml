@@ -1,0 +1,9 @@
+# 保存データを消して起動し、一覧が表示されるまで待つ
+appId: com.anonymous.rn
+---
+- launchApp:
+    clearState: true
+# 一覧は PokeAPI から取得するので、端末にネットワークが必要
+- extendedWaitUntil:
+    visible: "bulbasaurを捕獲する"
+    timeout: 30000
