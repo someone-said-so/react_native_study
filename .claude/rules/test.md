@@ -19,10 +19,10 @@ paths:
 
 ## 配置と実行
 
-- テストは種類ごとに `__tests__/{unittest,vrt,e2e}/` に分ける。
-- Jest のテストは `__tests__/unittest/<層>/` に置き、ファイル名は `<対象>-test.ts(x)` にする。`src/app/` には置かない(ルートとして登録される)。
-- 偽物と fixture は `__tests__/unittest/support/` に置く(Jest の対象は `*-test.ts(x)` だけ)。
-- 実行は `npx jest`。jest-expo を使い、`@/` は `package.json` の `moduleNameMapper` で解決する。
+- テストは種類ごとに `__tests__/{unit,integration,vrt,e2e}/` に分ける。
+- Jest のテストは、単体を `__tests__/unit/<層>/`、画面をまたぐ結合を `__tests__/integration/` に置き、ファイル名は `<対象>-test.ts(x)` にする。`src/app/` には置かない(ルートとして登録される)。
+- 偽物と fixture は `__tests__/unit/support/` に置き、結合テストでも使う。結合テストだけの補助は `__tests__/integration/support/` に置く(Jest の対象は `*-test.ts(x)` だけ)。
+- 実行は `npx jest`(単体と結合の両方)。片方だけは `npx jest __tests__/unit`、`npx jest __tests__/integration`。jest-expo を使い、`@/` は `package.json` の `moduleNameMapper` で解決する。
 
 ## 層ごとの方針
 
@@ -31,8 +31,9 @@ paths:
 | domain、usecase | 偽の port(`createInMemoryPokeBallRepository` など)を引数で渡す。React は使わない |
 | infrastructure | 偽の `HttpClient` や `fetch` を渡す。応答の変換、検証の失敗、エラーの包み方を確かめる |
 | query と mutation のフック | `renderHook` に、使う依存の Provider だけを包んだ wrapper を渡す |
+| 画面の操作と遷移 | 結合テスト(下の節) |
 | 画面の見た目(レイアウトの差分) | VRT(下の節) |
-| 画面をまたぐ操作、SQLite への保存 | E2E(下の節) |
+| 端末への保存(SQLite)、ネイティブの UI(タブ、戻る)を通る操作 | E2E(下の節) |
 | 端末固有の見た目 | 端末で確認する |
 
 - `jest.mock` でモジュールを差し替えず、DI で偽物を渡す。`jest.fn()` は呼び出しの確認に使う。
@@ -50,6 +51,18 @@ paths:
 - 並行実行で壊れる処理(上限チェック、登録)は、同時に呼ぶテストを書く。
 - 失敗時に「何が残り、何が通知されるか」を書く。成功する経路だけで終わらせない。
 - 新しい usecase と query の振る舞いを追加したら、テストも追加する。
+
+## 結合テスト
+
+`expo-router/testing-library` で `src/app/` のルートを Jest 上に描画して操作する。E2E は時間がかかるので、端末がなくても確かめられる操作はここに書く。
+
+- `__tests__/integration/support/renderApp.tsx` の `renderApp(<URL>)` で描画する。依存を組み立てるルートの `_layout` だけを差し替えるので、そのファイルの変更はテストされない。
+- API、SQLite、Analytics など外部に依存するものは、すべて偽の port にする。usecase は本物を組み立てる。依存を足したら `renderApp.tsx` の偽の Container にも足す。
+- タブはネイティブの UI なので、タップせず、目的のタブの URL から始める。タブの操作は E2E で確かめる。
+- すべてのタブが描画されるので、開かないタブの依存も必要になる。
+- 操作は `userEvent.setup({ advanceTimers: jest.advanceTimersByTime })` で行う(`renderRouter` は偽のタイマーを使う)。
+- 遷移は `expect(screen).toHavePathname(...)` と、表示された内容の両方で確かめる。
+- Jest で読めないものは `package.json` の `jest` で置き換える。CSS は `support/styleStub.js`、Reanimated は公式の resolver。
 
 ## Visual Regression Test(VRT)
 
