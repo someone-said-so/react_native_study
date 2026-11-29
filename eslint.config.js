@@ -28,6 +28,10 @@ module.exports = defineConfig([
       'coverage/*',
     ],
   },
+  {
+    files: ['src/infrastructure/pokemon/generated/*.ts'],
+    rules: { 'prettier/prettier': 'off' },
+  },
 
   // ここから下はアーキテクチャのガードレール。__tests__/lint/ が効いていることを確かめる
   {

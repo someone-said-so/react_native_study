@@ -15,32 +15,32 @@ describe('PokemonRepository', () => {
   })
 
   it('一覧の応答を domain の型に変換する', async () => {
-    const results = [{ name: 'bulbasaur', url: 'https://pokeapi.co/api/v2/pokemon/1/' }];
+    const results = [{ name: 'bulbasaur', url: 'https://pokeapi.co/api/v2/pokemon/1/' }]
     const getJson = async () => ({
       count: 1,
       next: null, // 使わない項目は無視する
       results,
-    });
+    })
 
     await expect(createPokemonRepository({ getJson }).getList(50, 0)).resolves.toEqual({
       count: 1,
       results,
-    });
-  });
+    })
+  })
 
   it('ID を付けて詳細を取得する', async () => {
     const getJson = jest.fn(async () => ({
       id: 25,
       name: 'pikachu',
       sprites: { front_default: null },
-    }));
+    }))
 
-    await createPokemonRepository({ getJson }).getPokemon(25);
+    await createPokemonRepository({ getJson }).getPokemon(25)
 
     expect(getJson).toHaveBeenCalledWith('https://pokeapi.co/api/v2/pokemon/25/', {
       signal: undefined,
-    });
-  });
+    })
+  })
 
   it('詳細の応答を domain の型に変換する', async () => {
     const getJson = async () => ({
