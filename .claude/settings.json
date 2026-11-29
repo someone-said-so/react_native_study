@@ -1,5 +1,14 @@
 {
   "enabledPlugins": {
-    "expo@claude-plugins-official": true
+    "expo@claude-plugins-official": true,
+    "sync-devin-codex@plugin-marketplace": true
+  },
+  "extraKnownMarketplaces": {
+    "plugin-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "taqucinco-com/plugin-marketplace"
+      }
+    }
   }
 }
