@@ -1,27 +1,49 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { DependenciesProvider } from '@/di/composition/DependenciesProvider';
+import { createContainer } from '@/di/composition/container';
+import { useRegisterUser } from '@/di/registerUser';
+import { Snackbar } from '@/presentation/components/Snackbar';
+import { AnimatedSplashOverlay } from '@/presentation/components/animated-icon';
+import { createQueryClient } from '@/presentation/queries/createQueryClient';
+import { useQueryLifecycle } from '@/presentation/queries/useQueryLifecycle';
+import { SnackbarProvider } from '@/presentation/stores/snackbarStore';
 
 SplashScreen.preventAutoHideAsync();
 
-const isSignIn = true; // Replace with actual sign-in logic if needed
-
 export default function RootLayout() {
+  // アプリで一度だけ生成する
+  const [container] = useState(createContainer);
+  const [queryClient] = useState(createQueryClient);
   const colorScheme = useColorScheme();
+  useQueryLifecycle();
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <Stack>
-        <Stack.Protected guard={isSignIn}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
-          <Stack.Screen name="second" options={{ title: 'Second' }} />
-        </Stack.Protected>
-        <Stack.Protected guard={!isSignIn}>
-          <Stack.Screen name="signin" options={{ title: 'Sign In' }} />
-        </Stack.Protected>
-      </Stack>
-    </ThemeProvider>
+    <DependenciesProvider container={container}>
+      <QueryClientProvider client={queryClient}>
+        <SnackbarProvider>
+          <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+            <RegisterUserOnLaunch />
+            <AnimatedSplashOverlay />
+            <Stack>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            </Stack>
+            <Snackbar />
+          </ThemeProvider>
+        </SnackbarProvider>
+      </QueryClientProvider>
+    </DependenciesProvider>
   );
+}
+
+function RegisterUserOnLaunch() {
+  const registerUser = useRegisterUser();
+  useEffect(() => {
+    registerUser().catch(console.error);
+  }, [registerUser]);
+  return null;
 }
