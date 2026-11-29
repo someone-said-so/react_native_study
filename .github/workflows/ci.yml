@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+
+# 同じ PR に続けてプッシュしたら、古い実行を止める
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json # volta.node を使う
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npx expo lint
+
+      # expo-env.d.ts は .gitignore 対象で、expo start のときに生成される。CI では自分で作る
+      - name: Typecheck
+        run: |
+          echo '/// <reference types="expo/types" />' > expo-env.d.ts
+          npx tsc --noEmit
+
+      - name: Unit test
+        run: npx jest --ci
+
+  vrt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - run: npm ci
+
+      # 手元と同じスクリプト。Playwright の Docker イメージ内で、コミット済みの golden と比べる
+      - name: Visual regression test
+        run: npm run vrt
+
+      - name: Upload VRT report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: vrt-report
+          path: |
+            playwright-report/
+            test-results/
+            vrt/**/__*.png
+          retention-days: 7
