@@ -30,11 +30,11 @@ paths:
 | 対象 | 方法 |
 |---|---|
 | domain、usecase | 偽の port(`createInMemoryPokeBallRepository` など)を引数で渡す。React は使わない |
-| infrastructure | 偽の `HttpClient` や `fetch` を渡す。応答の変換、検証の失敗、エラーの包み方を確かめる |
+| infrastructure | 偽の `HttpClient`、`fetch`、DB(`support/fakeDatabase.ts`)を渡す。応答の変換、検証の失敗、エラーの包み方、SQL の値の渡し方、開き直しを確かめる |
 | query と mutation のフック | `renderHook` に、使う依存の Provider だけを包んだ wrapper を渡す |
 | 画面の操作と遷移 | 結合テスト(下の節) |
 | 画面の見た目(レイアウトの差分) | VRT(下の節) |
-| 端末への保存(SQLite)、ネイティブの UI(タブ、戻る)を通る操作 | E2E(下の節) |
+| SQL が実機で正しく動くこと(SQLite への保存)、ネイティブの UI(タブ、戻る)を通る操作 | E2E(下の節) |
 | 端末固有の見た目 | 端末で確認する |
 
 - `jest.mock` でモジュールを差し替えず、DI で偽物を渡す。`jest.fn()` は呼び出しの確認に使う。
@@ -61,7 +61,8 @@ npm run coverage:diff                        # origin/main との分岐点と比
 npm run coverage:diff -- --base origin/<ブランチ>
 ```
 
-- 計測対象は `package.json` の `jest.collectCoverageFrom`。外部(SQLite、端末の保存、Analytics)や端末の機能に直接依存するファイルと、それらを組み立てるファイルだけを外す。数値を上げるために外さない。
+- 計測対象は `package.json` の `jest.collectCoverageFrom`。外すのは、実装を組み立てるファイルと、端末の機能に直接依存する画面側のファイルだけ。数値を上げるために外さない。
+- `src/infrastructure/` は対象に含める。フォルダ単位(`**`)では外さない(テストできる処理や、あとから足すファイルまで外れる)。端末の機能を呼ぶだけの薄いファイル(`expoUuidGenerator.ts`、`kvUserIdStore.ts`)は、未実行のまま数える。
 - 型定義(`.d.ts`)、`__tests__/`、`__mocks__/`、テストの名前のファイルは、`src/` に置かれても外す。生成ファイルを `src/` に置くときは、置き場所を除外に足す。
 - 外すファイルは E2E か端末で確かめる。テストできる処理は、そのファイルに混ぜない。
 - 比較は `scripts/coverage.js` が行う。合計の行、文、分岐、関数のどれかが 2 ポイント以上下がると警告する(失敗にはしない)。base も作業ツリーの計測対象の設定で測る。

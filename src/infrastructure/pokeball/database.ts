@@ -2,7 +2,14 @@ import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite'
 
 const SCHEMA_VERSION = 1
 
-async function migrate(db: SQLiteDatabase) {
+/** このアプリが使う操作だけ。テストでは偽の DB を渡す */
+export type Database = Pick<SQLiteDatabase, 'execAsync'> & {
+  getFirstAsync<T>(source: string): Promise<T | null>
+  getAllAsync<T>(source: string): Promise<T[]>
+  runAsync(source: string, ...params: string[]): Promise<unknown>
+}
+
+async function migrate(db: Database) {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version')
   if ((row?.user_version ?? 0) >= SCHEMA_VERSION) return
 
@@ -15,14 +22,17 @@ async function migrate(db: SQLiteDatabase) {
   `)
 }
 
-export type DatabaseProvider = () => Promise<SQLiteDatabase>
+export type DatabaseProvider = () => Promise<Database>
 
 /** 最初に使うときに一度だけ開いてマイグレーションする */
-export function createDatabaseProvider(name = 'pokemon.db'): DatabaseProvider {
-  let database: Promise<SQLiteDatabase> | null = null
+export function createDatabaseProvider(
+  openDatabase: (name: string) => Promise<Database> = openDatabaseAsync,
+  name = 'pokemon.db',
+): DatabaseProvider {
+  let database: Promise<Database> | null = null
 
   const open = async () => {
-    const db = await openDatabaseAsync(name)
+    const db = await openDatabase(name)
     await migrate(db)
     return db
   }
