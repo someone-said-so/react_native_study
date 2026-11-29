@@ -1,26 +1,26 @@
-import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useState } from 'react';
-import { useColorScheme } from 'react-native';
+import { QueryClientProvider } from '@tanstack/react-query'
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router'
+import * as SplashScreen from 'expo-splash-screen'
+import { useEffect, useState } from 'react'
+import { useColorScheme } from 'react-native'
 
-import { DependenciesProvider } from '@/di/composition/DependenciesProvider';
-import { createContainer } from '@/di/composition/container';
-import { useRegisterUser } from '@/di/registerUser';
-import { Snackbar } from '@/presentation/components/Snackbar';
-import { AnimatedSplashOverlay } from '@/presentation/components/animated-icon';
-import { createQueryClient } from '@/presentation/queries/createQueryClient';
-import { useQueryLifecycle } from '@/presentation/queries/useQueryLifecycle';
-import { SnackbarProvider } from '@/presentation/stores/snackbarStore';
+import { DependenciesProvider } from '@/di/composition/DependenciesProvider'
+import { createContainer } from '@/di/composition/container'
+import { useRegisterUser } from '@/di/registerUser'
+import { Snackbar } from '@/presentation/components/Snackbar'
+import { AnimatedSplashOverlay } from '@/presentation/components/animated-icon'
+import { createQueryClient } from '@/presentation/queries/createQueryClient'
+import { useQueryLifecycle } from '@/presentation/queries/useQueryLifecycle'
+import { SnackbarProvider } from '@/presentation/stores/snackbarStore'
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
   // アプリで一度だけ生成する
-  const [container] = useState(createContainer);
-  const [queryClient] = useState(createQueryClient);
-  const colorScheme = useColorScheme();
-  useQueryLifecycle();
+  const [container] = useState(createContainer)
+  const [queryClient] = useState(createQueryClient)
+  const colorScheme = useColorScheme()
+  useQueryLifecycle()
 
   return (
     <DependenciesProvider container={container}>
@@ -37,13 +37,13 @@ export default function RootLayout() {
         </SnackbarProvider>
       </QueryClientProvider>
     </DependenciesProvider>
-  );
+  )
 }
 
 function RegisterUserOnLaunch() {
-  const registerUser = useRegisterUser();
+  const registerUser = useRegisterUser()
   useEffect(() => {
-    registerUser().catch(console.error);
-  }, [registerUser]);
-  return null;
+    registerUser().catch(console.error)
+  }, [registerUser])
+  return null
 }

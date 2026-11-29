@@ -1,17 +1,17 @@
-import { Image } from 'expo-image';
-import * as SplashScreen from 'expo-splash-screen';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, Keyframe } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import { Image } from 'expo-image'
+import * as SplashScreen from 'expo-splash-screen'
+import { useState } from 'react'
+import { StyleSheet, View } from 'react-native'
+import Animated, { Easing, Keyframe } from 'react-native-reanimated'
+import { scheduleOnRN } from 'react-native-worklets'
 
-const DURATION = 600;
+const DURATION = 600
 
 export function AnimatedSplashOverlay() {
-  const [animate, setAnimate] = useState(false);
-  const [visible, setVisible] = useState(true);
+  const [animate, setAnimate] = useState(false)
+  const [visible, setVisible] = useState(true)
 
-  if (!visible) return null;
+  if (!visible) return null
 
   const splashKeyframe = new Keyframe({
     0: {
@@ -30,16 +30,16 @@ export function AnimatedSplashOverlay() {
       transform: [{ scale: 1 }],
       easing: Easing.elastic(0.7),
     },
-  });
+  })
 
-  const image = <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />;
+  const image = <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />
 
   return animate ? (
     <Animated.View
       entering={splashKeyframe.duration(DURATION).withCallback((finished) => {
-        'worklet';
+        'worklet'
         if (finished) {
-          scheduleOnRN(setVisible, false);
+          scheduleOnRN(setVisible, false)
         }
       })}
       style={styles.splashOverlay}>
@@ -49,13 +49,13 @@ export function AnimatedSplashOverlay() {
     <View
       onLayout={() => {
         SplashScreen.hideAsync().finally(() => {
-          setAnimate(true);
-        });
+          setAnimate(true)
+        })
       }}
       style={styles.splashOverlay}>
       {image}
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -70,4 +70,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 1000,
   },
-});
+})

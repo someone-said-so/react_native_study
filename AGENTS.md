@@ -26,6 +26,8 @@ Run lint, typecheck and tests before declaring any task done.
 
 ```bash
 npx expo lint
+npm run test:architecture
+npm run format:check
 npx tsc --noEmit
 npx jest
 npx expo start --go     # Expo Go で起動(expo-dev-client が入っているため、--go なしでは開発ビルドが対象)
@@ -59,7 +61,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 最低限守ること:
 
-- 依存の向きは `app → presentation → usecase → domain ← infrastructure`。違反は ESLint(`eslint.config.js`)が検出する。ルールを緩めて通さない。
+- 依存の向きは `app → presentation → usecase → domain ← infrastructure`。違反は ESLint(`eslint-rules/architecture.js`)が検出する。ルールを緩めて通さない。
 - 外部(API、SQLite)が正のデータは TanStack Query、アプリ自身が持ち主の状態は Zustand。同じデータを両方に持たせない。
 - 状態を変える操作(command)は `src/usecase/` の usecase を mutation から呼ぶ。読み取り(query)は読み取り専用の port を `useQuery` で読む。
 - `src/app/` には画面と `_layout.tsx` だけを置く。`_` 付きや `(group)` のフォルダでも、ルートとして登録される。
