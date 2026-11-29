@@ -49,6 +49,9 @@ const REJECTED = [
   // 層が定義されていないフォルダ
   ['src/utils/probe.ts', 'export const value = 1'],
   ['src/presentation/probe.ts', load('@/utils/probe')],
+  // 生成物の置き場所でも、依存の向きは守る
+  ['src/domain/generated/probe.ts', load('@/infrastructure/http/httpClient')],
+  ['src/presentation/generated/probe.ts', load('@/infrastructure/http/httpClient')],
   // 抜け道になる書き方
   ['src/presentation/probe.ts', "export * from '@/infrastructure/http/httpClient'"],
   [

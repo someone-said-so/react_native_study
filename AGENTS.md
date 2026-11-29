@@ -19,6 +19,7 @@ npx expo lint               # lint
 npx tsc --noEmit            # typecheck
 npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
+npm run openapi:generate    # openapi/ の仕様から型を生成する(仕様を変えたら実行する)
 ```
 
 Run lint, typecheck and tests before declaring any task done.

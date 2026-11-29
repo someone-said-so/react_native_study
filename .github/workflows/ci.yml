@@ -25,6 +25,10 @@ jobs:
 
       - run: npm ci
 
+      # 生成した型が openapi/ の仕様より古いと失敗する
+      - name: OpenAPI types
+        run: npm run openapi:check
+
       - name: Lint
         run: npx expo lint
 

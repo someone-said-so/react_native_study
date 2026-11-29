@@ -47,6 +47,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.1",
     "storybook": "^10.6.9",
     "typescript": "~6.0.3",
@@ -68,6 +69,8 @@
     "vrt": "bash scripts/vrt.sh",
     "vrt:update": "bash scripts/vrt.sh --update-snapshots",
     "e2e:android": "bash scripts/e2e-android.sh",
+    "openapi:generate": "openapi-typescript openapi/pokeapi.yml -o src/infrastructure/pokemon/generated/pokeapi.ts",
+    "openapi:check": "openapi-typescript openapi/pokeapi.yml -o src/infrastructure/pokemon/generated/pokeapi.ts --check",
     "test:architecture": "node --test __tests__/lint/architecture-test.js"
   },
   "private": true,
@@ -89,6 +92,7 @@
     "collectCoverageFrom": [
       "src/**/*.{ts,tsx}",
       "!src/**/*.d.ts",
+      "!src/**/generated/**",
       "!src/**/__tests__/**",
       "!src/**/__mocks__/**",
       "!src/**/*{.,-}{test,spec}.{ts,tsx}",
@@ -103,5 +107,10 @@
       "json-summary",
       "lcov"
     ]
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }
