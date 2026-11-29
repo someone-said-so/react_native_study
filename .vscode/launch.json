@@ -1,0 +1,7 @@
+{
+    // React Native Tools 拡張（msjsdiag.vscode-react-native）の設定。
+    // 先に `npx expo start` を実行し、実機でアプリを開いてから開始する。
+    "version": "0.2.0",
+    "configurations": [
+    ]
+}
