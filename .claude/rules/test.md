@@ -105,6 +105,21 @@ npm run e2e:android -- --skip-build        # ビルド済みの APK を使う
 ANDROID_SERIAL=emulator-5554 npm run e2e:android   # 端末が複数あるとき
 ```
 
+`maestro` を直接実行する場合(ビルドとインストールはしないので、先に APK を端末に入れる):
+
+```bash
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+
+maestro test __tests__/e2e                              # 全 flow
+maestro test __tests__/e2e/settings_terms.yaml          # 1つの flow
+maestro --udid emulator-5554 test __tests__/e2e         # 端末が複数あるとき
+maestro check-syntax __tests__/e2e/settings_terms.yaml  # 構文の確認(端末は不要)
+```
+
+- 直接実行すると、`e2e-artifacts/` への結果の出力と録画はしない。
+
+どちらの方法でも共通:
+
 - flow は端末内のこのアプリの保存データを消す(`clearState`)。
 - 一覧は PokeAPI から取得するので、端末にネットワークが必要。
 - 結果(JUnit、ログ、失敗時のスクリーンショット、録画)は `e2e-artifacts/` に出る。端末の画面や通知が写るので、コミットしない。録画は最長3分。
