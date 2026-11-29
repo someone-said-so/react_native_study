@@ -1,7 +1,7 @@
-import type { StorybookConfig } from '@storybook/react-native-web-vite';
-import { fileURLToPath } from 'node:url';
+import type { StorybookConfig } from '@storybook/react-native-web-vite'
+import { fileURLToPath } from 'node:url'
 
-const fromHere = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+const fromHere = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 const config: StorybookConfig = {
   framework: '@storybook/react-native-web-vite',
@@ -19,6 +19,6 @@ const config: StorybookConfig = {
       ],
     },
   }),
-};
+}
 
-export default config;
+export default config

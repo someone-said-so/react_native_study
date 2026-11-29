@@ -16,10 +16,31 @@ app → presentation → usecase → domain ← infrastructure
 | `src/di/` 直下 | 依存ごとの受け口(Context とフック) | domain と usecase の型 |
 | `src/di/composition/` | 実装を選んで組み立てる | すべて |
 | `src/presentation/` | 共通部品、query と mutation のフック、store | domain、usecase の型、di の受け口 |
-| `src/app/` | 画面とレイアウト | presentation、di の受け口。`infrastructure` と `di/composition` は不可(ルートの `_layout.tsx` だけ `di/composition` を使う) |
+| `src/app/` | 画面とレイアウト | presentation、di の受け口、domain、usecase の型、`constants`、`hooks`。ほかのルート、`infrastructure`、`di/composition` は不可(ルートの `_layout.tsx` だけ `di/composition` を使う) |
+| `src/constants/`、`src/hooks/` | 層に依存しない見た目の共通部分 | `constants`、`hooks`、assets、UI のライブラリ |
 
-- 規則は `eslint.config.js` の `no-restricted-imports` で強制している。新しい層やフォルダを足したら、ルールも足す。
 - 構成は package by layer。機能が増えて1つの変更で多くの層を行き来するようになったら、`features/<機能>/{domain,usecase,infrastructure,presentation}` に移す。
+
+## ガードレール(lint)
+
+依存の規則は lint のエラーにして、確定的に外れないようにする。ルールは `eslint-rules/architecture.js`、適用は `eslint.config.js`、効いていることの確認は `__tests__/lint/architecture-test.js`(`npm run test:architecture`)。
+
+- 許可した依存だけを通す。表にないフォルダ(`src/utils/` など)はエラーになるので、足すときは `POLICIES` と上の表に定義する。
+- domain と usecase は、外部ライブラリを使えない。`fetch`、`Date`、`Math.random`、`console` などの実行環境への依存も使えない。
+- 通信(`fetch` など)と `INFRASTRUCTURE_PACKAGES`(`expo-sqlite`、`expo-crypto`、`zod`)は、画面側で使えない。保存や通信のライブラリを足したら、この一覧に足す。
+- 画面側は、`WRITE_PORTS` の書き込みできる port を使えない。書き込みの port を足したら、この一覧に足す。
+- `import()` と `require` の指定は、文字列で直接書く。`src/` では `eslint-disable` などのコメントは効かない。
+- ルールを緩めて通さない。規則を変えるときは、この節、ルール、テストを一緒に直す。
+
+lint で確かめられるのは次の範囲まで。残りはレビューで確かめる。
+
+| SOLID | lint で確かめること | レビューで確かめること |
+|---|---|---|
+| 単一責任(S) | なし | 1つのファイルや usecase が、複数の理由で変わらないか |
+| 開放閉鎖(O) | なし | 実装の追加が、使う側の変更なしでできるか |
+| リスコフの置換(L) | なし(型の不一致は `tsc` が検出) | 実装や偽物が、port の約束(例外、冪等性)を守るか |
+| インターフェース分離(I) | 画面側が書き込みの port を使わないこと | port が、使う側に不要な操作を持たないか |
+| 依存性逆転(D) | 依存の向き、実装を組み立ての外で import しないこと | port が使う側の言葉で定義されているか |
 
 ## port
 

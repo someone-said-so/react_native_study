@@ -1,5 +1,6 @@
-import type { TogglePokeBall } from '@/usecase/pokeball/togglePokeBallUseCase';
+import type { TogglePokeBall } from '@/usecase/pokeball/togglePokeBallUseCase'
 
-import { createDependency } from './createDependency';
+import { createDependency } from './createDependency'
 
-export const [TogglePokeBallProvider, useTogglePokeBall] = createDependency<TogglePokeBall>('TogglePokeBall');
+export const [TogglePokeBallProvider, useTogglePokeBall] =
+  createDependency<TogglePokeBall>('TogglePokeBall')

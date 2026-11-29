@@ -43,8 +43,11 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-prettier": "^5.5.7",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
+    "prettier": "^3.10.1",
     "storybook": "^10.6.9",
     "typescript": "~6.0.3",
     "vite": "^8.4.0"
@@ -56,11 +59,16 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
+    "format": "prettier --write \"**/*.{ts,tsx,js}\" \".storybook/**/*.{ts,tsx}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js}\" \".storybook/**/*.{ts,tsx}\"",
     "test": "jest",
+    "test:coverage": "jest --coverage",
+    "coverage:diff": "node scripts/coverage.js",
     "storybook": "storybook dev -p 6006",
     "vrt": "bash scripts/vrt.sh",
     "vrt:update": "bash scripts/vrt.sh --update-snapshots",
-    "e2e:android": "bash scripts/e2e-android.sh"
+    "e2e:android": "bash scripts/e2e-android.sh",
+    "test:architecture": "node --test __tests__/lint/architecture-test.js"
   },
   "private": true,
   "volta": {
@@ -77,6 +85,22 @@
     "testMatch": [
       "<rootDir>/__tests__/unit/**/*-test.ts?(x)",
       "<rootDir>/__tests__/integration/**/*-test.ts?(x)"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "!src/app/_layout.tsx",
+      "!src/di/composition/container.ts",
+      "!src/hooks/use-color-scheme.ts",
+      "!src/infrastructure/analytics/**",
+      "!src/infrastructure/pokeball/**",
+      "!src/infrastructure/user/**",
+      "!src/presentation/components/animated-icon.tsx",
+      "!src/presentation/queries/useQueryLifecycle.ts"
+    ],
+    "coverageReporters": [
+      "text",
+      "json-summary",
+      "lcov"
     ]
   }
 }
