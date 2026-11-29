@@ -11,7 +11,7 @@ const restrict = (files, group, message) => ({
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    ignores: ['dist/*', 'storybook-static/*', 'playwright-report/*', 'test-results/*'],
   },
   restrict(
     ['src/domain/**'],

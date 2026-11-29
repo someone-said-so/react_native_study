@@ -41,3 +41,10 @@ example
 # generated native folders
 /ios
 /android
+
+# Storybook / VRT
+storybook-static/
+test-results/
+playwright-report/
+# 比較のたびに撮る画像(golden だけをコミットする)
+vrt/**/__*.png
