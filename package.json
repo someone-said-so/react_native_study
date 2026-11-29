@@ -95,9 +95,6 @@
       "!src/app/_layout.tsx",
       "!src/di/composition/container.ts",
       "!src/hooks/use-color-scheme.ts",
-      "!src/infrastructure/analytics/**",
-      "!src/infrastructure/pokeball/**",
-      "!src/infrastructure/user/**",
       "!src/presentation/components/animated-icon.tsx",
       "!src/presentation/queries/useQueryLifecycle.ts"
     ],
