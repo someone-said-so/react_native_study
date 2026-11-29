@@ -88,6 +88,10 @@
     ],
     "collectCoverageFrom": [
       "src/**/*.{ts,tsx}",
+      "!src/**/*.d.ts",
+      "!src/**/__tests__/**",
+      "!src/**/__mocks__/**",
+      "!src/**/*{.,-}{test,spec}.{ts,tsx}",
       "!src/app/_layout.tsx",
       "!src/di/composition/container.ts",
       "!src/hooks/use-color-scheme.ts",
