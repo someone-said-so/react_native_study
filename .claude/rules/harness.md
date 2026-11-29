@@ -7,7 +7,7 @@ paths:
   - "eslint-rules/**/*"
 ---
 
-# Hernes: 設計とテストの進む方向
+# Harness: 設計とテストの進む方向
 
 目的への方向性を間違えないように導く。作業を始める前に読む。方向から外れたときの戻し方は `guardrail.md` に従う。詳しい規則は、設計が `layered-architecture.md`、コマンド、計測対象、警告の仕組みが `test.md` にある。
 
