@@ -54,3 +54,10 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## 参考
+
+- https://docs.expo.dev/ja/tutorial/introduction/
+- https://www.youtube.com/watch?v=Yh6Qlg2CYwQ
+- https://code.visualstudio.com/docs/debugtest/debugging
+- https://rakuraku-engineer.com/posts/react-native-introduction/
