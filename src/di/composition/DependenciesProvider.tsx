@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { BatteryReaderProvider } from '@/di/batteryReader';
 import { PokeBallReaderProvider } from '@/di/pokeBallReader';
 import { PokemonRepositoryProvider } from '@/di/pokemonRepository';
 import { RegisterUserProvider } from '@/di/registerUser';
@@ -21,7 +22,9 @@ export function DependenciesProvider({
       <PokeBallReaderProvider value={container.pokeBallReader}>
         <TogglePokeBallProvider value={container.togglePokeBall}>
           <ReleasePokemonProvider value={container.releasePokemon}>
-            <RegisterUserProvider value={container.registerUser}>{children}</RegisterUserProvider>
+            <RegisterUserProvider value={container.registerUser}>
+              <BatteryReaderProvider value={container.batteryReader}>{children}</BatteryReaderProvider>
+            </RegisterUserProvider>
           </ReleasePokemonProvider>
         </TogglePokeBallProvider>
       </PokeBallReaderProvider>

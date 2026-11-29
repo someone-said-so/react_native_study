@@ -23,6 +23,7 @@ function createFakeContainer(): Container {
   return {
     pokemonRepository: fakePokemonRepository,
     pokeBallReader: repository,
+    batteryReader: { getLevel: async () => null },
     togglePokeBall: createTogglePokeBallUseCase(repository, analytics, releasePokemon),
     releasePokemon,
     registerUser: async () => ({ status: 'alreadyRegistered', userId: 'test-user' }),
