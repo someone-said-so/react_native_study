@@ -39,8 +39,8 @@ yarn-error.*
 example
 
 # generated native folders
+# /android はコミットする
 /ios
-/android
 
 # Storybook / VRT
 storybook-static/

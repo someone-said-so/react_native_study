@@ -12,7 +12,8 @@ app → presentation → usecase → domain ← infrastructure
 |---|---|---|
 | `src/domain/` | 型、業務ルール、port(interface)、エラー | domain のみ。React、Expo、ライブラリは不可 |
 | `src/usecase/` | 状態を変える操作(command) | domain のみ。React、TanStack Query、Zustand は不可 |
-| `src/infrastructure/` | port の実装(HTTP、SQLite、保存、UUID、Analytics) | domain と外部ライブラリ |
+| `src/infrastructure/` | port の実装(HTTP、SQLite、保存、UUID、Analytics、端末の情報) | domain と外部ライブラリ、`specs/` |
+| `specs/` | Turbo Native Modules の定義(Codegen の入力)。Kotlin の実装は `android/app/src/main/java/` | `react-native` |
 | `src/di/` 直下 | 依存ごとの受け口(Context とフック) | domain と usecase の型 |
 | `src/di/composition/` | 実装を選んで組み立てる | すべて |
 | `src/presentation/` | 共通部品、query と mutation のフック、store | domain、usecase の型、di の受け口 |

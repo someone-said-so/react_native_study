@@ -1,3 +1,4 @@
+import type { BatteryReader } from '@/domain/battery/batteryReader';
 import type { PokeBallReader } from '@/domain/pokeball/pokeBallRepository';
 import type { PokemonRepository } from '@/domain/pokemon/pokemonRepository';
 import type { ReleasePokemon } from '@/usecase/pokeball/releasePokemonUseCase';
@@ -9,6 +10,7 @@ export type Container = {
   // query
   pokemonRepository: PokemonRepository;
   pokeBallReader: PokeBallReader;
+  batteryReader: BatteryReader;
   // command
   togglePokeBall: TogglePokeBall;
   releasePokemon: ReleasePokemon;

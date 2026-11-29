@@ -23,6 +23,7 @@ module.exports = defineConfig([
       'zustand*',
       'zod',
       '**/infrastructure/**',
+      '**/specs/**',
       '**/di/**',
       '**/presentation/**',
       '**/usecase/**',
@@ -39,6 +40,7 @@ module.exports = defineConfig([
       'zustand*',
       'zod',
       '**/infrastructure/**',
+      '**/specs/**',
       '**/di/**',
       '**/presentation/**',
     ],
@@ -46,23 +48,23 @@ module.exports = defineConfig([
   ),
   restrict(
     ['src/hooks/**'],
-    ['**/infrastructure/**', '**/di/composition/**'],
+    ['**/infrastructure/**', '**/specs/**', '**/di/composition/**'],
     '実装の組み立ては di/composition に閉じ込める。',
   ),
   restrict(
     ['src/app/**'],
-    ['**/infrastructure/**', '**/di/composition/**'],
+    ['**/infrastructure/**', '**/specs/**', '**/di/composition/**'],
     '画面は実装を知らない。di の依存フックから受け取る。',
   ),
   // ルートの _layout だけが、実装を組み立てて渡す
   restrict(
     ['src/app/_layout.tsx'],
-    ['**/infrastructure/**'],
+    ['**/infrastructure/**', '**/specs/**'],
     '組み立ては di/composition を通して行う。',
   ),
   restrict(
     ['src/di/*.{ts,tsx}'],
-    ['**/infrastructure/**', '**/composition/**', '**/presentation/**'],
+    ['**/infrastructure/**', '**/specs/**', '**/composition/**', '**/presentation/**'],
     '依存の受け口は domain の型だけに依存する。',
   ),
   restrict(
@@ -72,7 +74,7 @@ module.exports = defineConfig([
   ),
   restrict(
     ['src/presentation/**'],
-    ['**/infrastructure/**', '**/di/composition/**'],
+    ['**/infrastructure/**', '**/specs/**', '**/di/composition/**'],
     'presentation は実装を知らない。di の依存フックから受け取る。',
   ),
 ]);
