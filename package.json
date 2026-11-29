@@ -45,6 +45,7 @@
     "eslint-config-expo": "~58.0.4",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
+    "openapi-typescript": "^7.13.0",
     "storybook": "^10.6.9",
     "typescript": "~6.0.3",
     "vite": "^8.4.0"
@@ -60,7 +61,9 @@
     "storybook": "storybook dev -p 6006",
     "vrt": "bash scripts/vrt.sh",
     "vrt:update": "bash scripts/vrt.sh --update-snapshots",
-    "e2e:android": "bash scripts/e2e-android.sh"
+    "e2e:android": "bash scripts/e2e-android.sh",
+    "openapi:generate": "openapi-typescript openapi/pokeapi.yml -o src/infrastructure/pokemon/generated/pokeapi.ts",
+    "openapi:check": "openapi-typescript openapi/pokeapi.yml -o src/infrastructure/pokemon/generated/pokeapi.ts --check"
   },
   "private": true,
   "volta": {
@@ -78,5 +81,10 @@
       "<rootDir>/__tests__/unit/**/*-test.ts?(x)",
       "<rootDir>/__tests__/integration/**/*-test.ts?(x)"
     ]
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

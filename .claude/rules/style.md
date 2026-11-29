@@ -30,5 +30,7 @@ paths:
 ## データの変換とエラー
 
 - API の応答は infrastructure で zod により検証し、domain の型に変換してから返す。API の型を domain や画面に出さない。
+- API の仕様は、使うエンドポイントと項目だけを `openapi/` に書く。型は `npm run openapi:generate` で infrastructure の `generated/` に生成してコミットする。生成物は手で直さない。
+- 生成した型は実行時に検証しないので、zod のスキーマも書き、両者の型が一致することを型チェックで確かめる(`pokemonDto.ts` の `DtoMatchesSpec`)。
 - infrastructure の失敗は domain のエラー(`FetchError` など)に包み、元のエラーは `cause` に残す。
 - SQL の値は必ずプレースホルダー(`?`)で渡す。文字列連結しない。
