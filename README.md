@@ -61,3 +61,5 @@ Join our community of developers creating universal apps.
 - https://www.youtube.com/watch?v=Yh6Qlg2CYwQ
 - https://code.visualstudio.com/docs/debugtest/debugging
 - https://rakuraku-engineer.com/posts/react-native-introduction/
+- zustand（状態管理）
+- https://www.youtube.com/watch?v=zHZjJDTTHJg
