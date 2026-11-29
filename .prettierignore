@@ -1,9 +1,10 @@
 # 生成物
+# 整形すると生成し直した結果と食い違う
+src/**/generated/
 /android/
 /ios/
 /.expo/
 expo-env.d.ts
-/src/infrastructure/pokemon/generated/
 coverage/
 dist/
 storybook-static/
